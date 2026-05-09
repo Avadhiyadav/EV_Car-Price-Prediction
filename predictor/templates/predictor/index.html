@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EV Range Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --surface-color: #1e293b;
+            --primary-color: #3b82f6;
+            --primary-hover: #2563eb;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --success-color: #10b981;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            box-sizing: border-box;
+            background-image: radial-gradient(circle at top right, rgba(59, 130, 246, 0.15), transparent 40%),
+                              radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.1), transparent 40%);
+        }
+
+        .container {
+            background-color: var(--surface-color);
+            padding: 2.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 600px;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+            background-color: #0f172a;
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+        }
+
+        .result {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            background-color: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .result h3 {
+            margin: 0;
+            color: var(--success-color);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .result .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-top: 0.5rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>EV Range Predictor</h1>
+        <p class="subtitle">Enter vehicle specifications to estimate range</p>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="brand">Brand</label>
+                <input type="text" id="brand" name="brand" placeholder="e.g. Tesla, Nissan, Hyundai" required>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="top_speed_kmh">Top Speed (km/h)</label>
+                    <input type="number" id="top_speed_kmh" name="top_speed_kmh" step="1" placeholder="e.g. 200" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="battery_capacity_kwh">Battery Capacity (kWh)</label>
+                    <input type="number" id="battery_capacity_kwh" name="battery_capacity_kwh" step="0.1" placeholder="e.g. 75" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="efficiency_wh_per_km">Efficiency (Wh/km)</label>
+                    <input type="number" id="efficiency_wh_per_km" name="efficiency_wh_per_km" step="1" placeholder="e.g. 150" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="acceleration_0_100_s">0-100 km/h (sec)</label>
+                    <input type="number" id="acceleration_0_100_s" name="acceleration_0_100_s" step="0.1" placeholder="e.g. 5.5" required>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="drivetrain">Drivetrain</label>
+                    <select id="drivetrain" name="drivetrain" required>
+                        <option value="" disabled selected>Select Drivetrain</option>
+                        <option value="AWD">AWD (All-Wheel Drive)</option>
+                        <option value="FWD">FWD (Front-Wheel Drive)</option>
+                        <option value="RWD">RWD (Rear-Wheel Drive)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="car_body_type">Car Body Type</label>
+                    <select id="car_body_type" name="car_body_type" required>
+                        <option value="" disabled selected>Select Body Type</option>
+                        <option value="SUV">SUV</option>
+                        <option value="Sedan">Sedan</option>
+                        <option value="Hatchback">Hatchback</option>
+                        <option value="Station/Estate">Station/Estate</option>
+                        <option value="Liftback Sedan">Liftback Sedan</option>
+                        <option value="Cabriolet">Cabriolet</option>
+                        <option value="Small Passenger Van">Small Passenger Van</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit">Predict Range</button>
+        </form>
+
+        {% if prediction %}
+            <div class="result">
+                <h3>Predicted Range</h3>
+                <div class="value">{{ prediction }} km</div>
+            </div>
+        {% endif %}
+    </div>
+
+</body>
+</html>
